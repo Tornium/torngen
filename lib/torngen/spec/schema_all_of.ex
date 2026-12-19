@@ -26,6 +26,9 @@ defmodule Torngen.Spec.Schema.AllOf do
   end
 
   defp do_parse(%Torngen.Spec{} = _spec, [], accumulator) do
-    accumulator
+    # We want to reverse this to ensure the accumulated parsed components of the allOf are
+    # in the correct order.
+
+    accumulator |> Enum.reverse()
   end
 end
