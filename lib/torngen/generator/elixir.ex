@@ -78,7 +78,10 @@ defmodule Torngen.Generator.Elixir do
       :object,
       pairs
       |> Enum.map(fn %Torngen.Spec.Schema.ObjectPair{} = pair -> repr(spec, pair) end)
-      |> Map.new()
+      |> Map.new(),
+      pairs
+      |> Enum.filter(fn %Torngen.Spec.Schema.ObjectPair{required: required?} -> required? end)
+      |> Enum.map(fn %Torngen.Spec.Schema.ObjectPair{key: key} -> String.to_atom(key) end)
     }
   end
 
@@ -109,13 +112,13 @@ defmodule Torngen.Generator.Elixir do
       })
       when is_binary(key) do
     # Nothing should have an ObjectPair that isn't a child of an Object so this will not include a type
-    {type, value_repr} =
+    value_repr =
       case repr(spec, value) do
-        {k, v} -> {k, v}
         module when is_atom(module) -> {:ref, module}
+        tuple when is_tuple(tuple) ->  tuple
       end
 
-    {String.to_atom(key), {:one_of, [{:static, :null}, {type, value_repr}] |> Keyword.new()}}
+    {String.to_atom(key), {:one_of, [{:static, :null}, value_repr]}}
   end
 
   def repr(%Torngen.Spec{} = spec, %Torngen.Spec.Schema.ObjectPair{
@@ -125,13 +128,13 @@ defmodule Torngen.Generator.Elixir do
       })
       when is_atom(key) do
     # Nothing should have an ObjectPair that isn't a child of an Object so this will not include a type
-    {type, value_repr} =
+    value_repr =
       case repr(spec, value) do
-        {k, v} -> {k, v}
         module when is_atom(module) -> {:ref, module}
+        tuple when is_tuple(tuple) -> tuple
       end
 
-    {key, {:one_of, [{:static, :null}, {type, value_repr}] |> Keyword.new()}}
+    {key, {:one_of, [{:static, :null}, value_repr]}}
   end
 
   def repr(%Torngen.Spec{} = spec, %Torngen.Spec.Schema.Array{type: array_type}) do

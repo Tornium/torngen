@@ -21,31 +21,40 @@ defmodule Torngen.Client.Schema do
     Kernel.apply(type, :parse, [value])
   end
 
-  def parse(value, {:object, :any}) do
+  def parse(value, {:object, :any}) when is_map(value) do
     Map.new(value)
   end
 
-  def parse(value, {:object, pair_types}) do
-    try do
-      pair_types
-      |> Enum.map(fn {key, type} ->
-        {
-          key,
-          value
-          |> Map.get(Atom.to_string(key))
-          |> parse(type)
-        }
-      end)
-      |> Map.new()
-    rescue
-      _ -> nil
-    end
+  def parse(_value, {:object, :any}) do
+    nil
   end
 
-  def parse(value, {:array, type}) do
-    value
-    |> Enum.map(fn individual_value -> parse(individual_value, type) end)
+  def parse(value, {:object, pair_types, _required_keys}) do
+    parse(value, {:object, pair_types})
   end
+
+  def parse(value, {:object, pair_types}) when is_map(value) do
+    pair_types
+    |> Enum.map(fn {key, type} ->
+      {
+        key,
+        value
+        |> Map.get(Atom.to_string(key))
+        |> parse(type)
+      }
+    end)
+    |> Map.new()
+  end
+
+  def parse(_value, {:object, _pair_types}) do
+    nil
+  end
+
+  def parse(value, {:array, type}) when is_list(value) do
+    Enum.map(value, fn individual_value -> parse(individual_value, type) end)
+  end
+
+  def parse(_value, {:array, _type}), do: nil
 
   def parse(value, {:one_of, types}) do
     valid_type = Enum.find(types, fn type -> validate?(value, type) end)
@@ -94,7 +103,15 @@ defmodule Torngen.Client.Schema do
     end
   end
 
-  def validate?(value, {:object, pair_types}) do
+  def validate?(value, {:object, :any}) when is_map(value) do
+    true
+  end
+
+  def validate?(value, {:object, pair_types, required_keys}) when is_map(value) do
+    has_required_keys?(value, required_keys) and validate?(value, {:object, pair_types})
+  end
+
+  def validate?(value, {:object, pair_types}) when is_map(value) do
     Enum.all?(pair_types, fn {key, type} ->
       validate?(Map.get(value, Atom.to_string(key)), type)
     end)
@@ -129,4 +146,13 @@ defmodule Torngen.Client.Schema do
   def validate?(value, {:static, :null}) when is_nil(value), do: true
 
   def validate?(_value, _type), do: false
+
+  @spec has_required_keys?(data :: map(), required_keys :: [atom()]) :: boolean()
+  def has_required_keys?(data, required_keys) when is_map(data) and is_list(required_keys) do
+    Enum.all?(required_keys, fn required_key -> Map.has_key?(data, Atom.to_string(required_key)) end)
+  end
+
+  def has_required_keys?(_data, _required_keys) do
+    false
+  end
 end

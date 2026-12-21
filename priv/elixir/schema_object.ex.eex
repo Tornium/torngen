@@ -6,6 +6,7 @@ defmodule Torngen.Client.Schema.<%= schema.reference %> do
   @behaviour Torngen.Client.Schema
 
   @keys [<%= for pair <- schema.pairs do %>:<%= pair.key %>,<% end %>]
+  @required_keys [<%= for pair <- schema.pairs, pair.required do %>:<%= pair.key %>,<% end %>]
 
   defstruct [<%= for pair <- schema.pairs do %>
     :<%= pair.key %>,<% end %>
@@ -27,18 +28,18 @@ defmodule Torngen.Client.Schema.<%= schema.reference %> do
 
   @impl true
   def validate?(%{} = data) do
-    @keys
-    |> Enum.map(fn key -> {key, Map.get(data, Atom.to_string(key))} end)
-    |> Enum.map(fn {key, value} -> validate_key?(key, value) end)
-    |> Enum.all?()
+    Torngen.Client.Schema.has_required_keys?(data, @required_keys) and Enum.all?(@keys, fn key -> validate_key?(key, Map.get(data, Atom.to_string(key))) end)
   end
 
   <%= for pair <- schema.pairs do %>
   defp validate_key?(:<%= pair.key %>, value) do
-    Torngen.Client.Schema.validate?(value, <%= Torngen.Generator.Elixir.repr(spec, pair.value) |> inspect(limit: :infinity) %> )
+    Torngen.Client.Schema.validate?(value, <%= Torngen.Generator.Elixir.repr(spec, pair) |> Tuple.to_list() |> Enum.at(1) |> inspect(limit: :infinity) %> )
   end
   <% end %>
 
-  @spec keys() :: list(atom())
+  @spec keys() :: [atom()]
   def keys(), do: @keys
+
+  @spec required_keys() :: [atom()]
+  def required_keys(), do: @required_keys
 end

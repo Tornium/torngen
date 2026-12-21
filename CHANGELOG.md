@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Fixed parse order of child types in `oneOf`, `allOf`, and `anyOf`
 - \[Elixir\] Fixed spacing of parameters and response modules in generated path modules
+- \[Elixir\] Fixed validating and parsing of required keys
 
 ## 0.1.11 - 2026-10-06
 ### Added
