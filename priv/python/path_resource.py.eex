@@ -20,8 +20,7 @@ class <%= resource |> Macro.camelize() %>(BaseQuery):
 
     # Parameters
     <%= for parameter_unresolved <- path.parameters do %><% parameter = Torngen.Spec.Reference.maybe_resolve(spec, parameter_unresolved) %>- <%= parameter.name |> Torngen.Generator.Python.handle_reserved() %> : <%= parameter.description |> Plug.HTML.html_escape() %><%= if parameter.deprecated do %> (DEPRECATED) <% end %>
-    <% end %>
-    """
+    <% end %>"""
     <% end %>
 
     def __init__(self):
