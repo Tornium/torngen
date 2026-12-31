@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed parse order of child types in `oneOf`, `allOf`, and `anyOf`
 - \[Elixir\] Fixed spacing of parameters and response modules in generated path modules
 - \[Elixir\] Fixed validating and parsing of required keys
+- \[Python\] Fixed `**kwargs` incorrectly typing the parameter type of a path
+- \[Python\] Fixed the `BaseSchema` including a dead `parse` abstract static method
 
 ## 0.1.11 - 2026-10-06
 ### Added
