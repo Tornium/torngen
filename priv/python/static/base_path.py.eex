@@ -17,7 +17,7 @@ class Path:
         self,
         path_uri: str,
         response_schema: BaseSchema,
-        **parameters: typing.Dict[str, Parameter]
+        **parameters: Parameter
     ):
         self.selection: str = path_uri.split("/")[-1]
         """

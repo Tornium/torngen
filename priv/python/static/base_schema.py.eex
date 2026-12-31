@@ -15,11 +15,6 @@ class BaseSchema(ABC):
     """
 
     @staticmethod
-    @abstractstaticmethod
-    def parse(data: dict):
-        raise NotImplementedError("This should be implemented by the schema")
-
-    @staticmethod
     def parse(data: typing.Any, type_hints: typing.Type[typing.Any]) -> typing.Any:
         if type_hints == typing.Any:
             # typing.Any needs to be handled seperately as instanceof doesn't
